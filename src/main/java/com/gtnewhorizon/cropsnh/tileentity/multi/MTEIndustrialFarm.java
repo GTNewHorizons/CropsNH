@@ -336,7 +336,8 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
         public PlaceResult survivalPlaceBlock(MTEIndustrialFarm t, World world, int x, int y, int z, ItemStack trigger,
             AutoPlaceEnvironment env) {
             // should lock out the fake player used by the block renderer mod for the NEI plugin
-            if (env.getActor() instanceof EntityPlayerMP) {
+            // fake player used by renderer is ClientFakePlayer extends AbstractClientPlayer extends EntityPlayer
+            if (!(env.getActor() instanceof EntityPlayerMP)) {
                 // skip if the upgrades are disabled
                 if (!CropsNHStructureChannels.IFUpgrades.hasValue(trigger)) {
                     return PlaceResult.REJECT_CONTINUE;
