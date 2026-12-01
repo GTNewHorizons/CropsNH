@@ -24,11 +24,11 @@ import com.ruling_0.materiallib.api.Material;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.enums.ItemList;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.objects.SubstituteFluidStack;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
 import gregtech.loaders.misc.GTBeeDefinition;
@@ -195,7 +195,7 @@ public abstract class FertilizerRecipes extends BaseGTRecipeLoader {
 
         SubstituteFluidStack waterSubstitutions = new SubstituteFluidStack(
             GTUtility.getWater(1_000),
-            GTModHandler.getDistilledWater(1_000));
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000));
 
         addTemplatedChemicalRecipes(Materials.Calcite, waterSubstitutions, 2, 3, 2, 1, 1);
         addTemplatedChemicalRecipes(Materials.Calcium, waterSubstitutions, 3, 4, 3, 2, 2);

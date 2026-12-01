@@ -14,10 +14,11 @@ import com.gtnewhorizon.cropsnh.init.CropsNHFluids;
 import com.gtnewhorizon.cropsnh.init.CropsNHItems;
 import com.gtnewhorizon.cropsnh.utility.CropsNHUtils;
 import com.gtnewhorizon.cropsnh.utility.ModUtils;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.material.MaterialUtils;
-import gregtech.api.util.GTModHandler;
 import kubatech.tileentity.gregtech.multiblock.MTEExtremeIndustrialGreenhouse;
 
 public class PotencyLoader {
@@ -34,10 +35,8 @@ public class PotencyLoader {
 
     private static void registerHydrationLiquids() {
         HydrationRegistry.instance.register(FluidRegistry.WATER, new PotencyData(1));
-        HydrationRegistry.instance.register(
-            GTModHandler.getDistilledWater(1L)
-                .getFluid(),
-            new PotencyData(2));
+        HydrationRegistry.instance
+            .register(MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid), new PotencyData(2));
     }
 
     private static void registerWeedEXLiquids() {
