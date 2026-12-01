@@ -1,7 +1,5 @@
 package com.gtnewhorizon.cropsnh.tileentity.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
@@ -41,6 +39,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -78,6 +78,8 @@ import com.gtnewhorizon.cropsnh.tileentity.TileEntityCropSticks;
 import com.gtnewhorizon.cropsnh.utility.CropsNHUtils;
 import com.gtnewhorizon.cropsnh.utility.IFDropTable;
 import com.gtnewhorizon.cropsnh.utility.WorldUtils;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -725,51 +727,50 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> ret = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         // tier
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+        info.add(
+            new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.0",
-                formatNumber(this.upgradeTier)));
+                new ChatComponentNumber(this.upgradeTier)));
         // capacity
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+        info.add(
+            new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.1",
-                formatNumber(this.seedCapacity)));
+                new ChatComponentNumber(this.seedCapacity)));
         // Harvest Modifier
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+        info.add(
+            new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.2",
-                formatNumber(this.getHarvestRoundMultiplier() * 100.0f)));
+                new ChatComponentNumber(this.getHarvestRoundMultiplier() * 100.0f)));
         // Growth Modifier
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+        info.add(
+            new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.3",
-                formatNumber(this.getGrowthSpeedMultiplier() * 100.0f)));
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+                new ChatComponentNumber(this.getGrowthSpeedMultiplier() * 100.0f)));
+        info.add(
+            new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.4",
-                formatNumber(this.getWaterPotencyNeededPerCycle()) + getFluidUnit(),
-                formatNumber(CYCLE_DURATION)));
+                new ChatComponentFluid(this.getWaterPotencyNeededPerCycle()),
+                new ChatComponentNumber(CYCLE_DURATION)));
         // Fertilizer Usage per Cycle
         String fertLangKey = Reference.MOD_ID + "_tooltip.industrialFarm.scanner.5";
         if (this.fertilizerUnitCount > 0) fertLangKey += ".enriched";
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+        info.add(
+            new ChatComponentTranslation(
                 fertLangKey,
-                formatNumber(this.getFertilizerPotencyNeededPerCycle()) + getFluidUnit(),
-                formatNumber(CYCLE_DURATION)));
+                new ChatComponentFluid(this.getFertilizerPotencyNeededPerCycle()),
+                new ChatComponentNumber(CYCLE_DURATION)));
         // nutrient score
         ISeedData seedData = CropsNHUtils.getSeedData(this.getSeedStack(), false, true);
         if (seedData != null) {
-            ret.add(
-                StatCollector.translateToLocalFormatted(
+            info.add(
+                new ChatComponentTranslation(
                     Reference.MOD_ID + "_tooltip.industrialFarm.scanner.6",
-                    formatNumber(this.getNutrientScore(seedData)),
-                    formatNumber(TileEntityCropSticks.MAX_NUTRIENT_SCORE)));
+                    new ChatComponentNumber(this.getNutrientScore(seedData)),
+                    new ChatComponentNumber(TileEntityCropSticks.MAX_NUTRIENT_SCORE)));
         }
-        return ret.toArray(new String[0]);
     }
 
     // endregion tooltips
