@@ -18,14 +18,14 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_SCANNER_ACTIVE_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_SCANNER_GLOW;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
+
+import org.apache.commons.lang3.ArrayUtils;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -36,7 +36,6 @@ import com.gtnewhorizon.cropsnh.api.ISeedStats;
 import com.gtnewhorizon.cropsnh.init.CropsNHFluids;
 import com.gtnewhorizon.cropsnh.init.CropsNHUITextures;
 import com.gtnewhorizon.cropsnh.recipes.CropsNHGTRecipeMaps;
-import com.gtnewhorizon.cropsnh.reference.Reference;
 import com.gtnewhorizon.cropsnh.utility.CropsNHUtils;
 
 import gregtech.api.enums.SoundResource;
@@ -49,11 +48,14 @@ import gregtech.api.metatileentity.implementations.MTEBasicMachine;
 import gregtech.api.recipe.BasicUIProperties;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.singleblock.base.MTEBasicMachineBaseGui;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 
+@IMetaTileEntity.SkipGenerateName
+@IMetaTileEntity.SkipGenerateDescription
 public class MTESeedGenerator extends MTEBasicMachine {
 
     public static final int BASE_RECIPE_DURATION = 8 * SECONDS;
@@ -69,33 +71,14 @@ public class MTESeedGenerator extends MTEBasicMachine {
         ALLOWED_LIQUID_FERTILIZER.putIfAbsent(CropsNHFluids.enrichedFertilizer, 1.0f);
     }
 
-    private static String[] getToolTip(int tier) {
-        List<String> tt = new ArrayList<>();
-        tt.add(CropsNHUtils.getMachineTypeText("seedGenerator"));
-        tt.add(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.seedGenerator.0"));
-        tt.add(
-            StatCollector.translateToLocalFormatted(
-                Reference.MOD_ID + "_tooltip.seedGenerator.1",
-                TooltipHelper.fluidText(FERTILIZER_PER_STAT)));
-        tt.add(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.seedGenerator.2"));
-        tt.add(
-            StatCollector.translateToLocalFormatted(
-                Reference.MOD_ID + "_tooltip.seedGenerator.3",
-                TooltipHelper.fluidText(getCustomFluidCapacity(tier))));
-        if (tier <= VoltageIndex.MV) {
-            tt.add(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.seedGenerator.mv_warn"));
-        }
-        return tt.toArray(new String[0]);
-    }
-
     public MTESeedGenerator(int id, int tier) {
         super(
             id,
             String.format("basicmachine.seedgenerator.tier.%02d", tier),
-            StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.seedGenerator.name." + tier),
+            null,
             tier,
             AMPERAGE,
-            getToolTip(tier),
+            new String[0],
             INPUT_SLOT_COUNT,
             OUTPUT_SLOT_COUNT,
             TextureFactory.of(
@@ -150,6 +133,18 @@ public class MTESeedGenerator extends MTEBasicMachine {
 
     public MTESeedGenerator(String name, byte tier, String[] descriptionArray, ITexture[][][] textures) {
         super(name, tier, AMPERAGE, descriptionArray, textures, INPUT_SLOT_COUNT, OUTPUT_SLOT_COUNT);
+    }
+
+    @Override
+    public String[] getDescription() {
+        String[] description = GTSplit.splitLocalizedFormatted(
+            "cropsnh_tooltip.seedGenerator.tooltip",
+            TooltipHelper.fluidText(FERTILIZER_PER_STAT),
+            TooltipHelper.fluidText(getCustomFluidCapacity(this.mTier)));
+        if (this.mTier <= VoltageIndex.MV) {
+            return ArrayUtils.add(description, StatCollector.translateToLocal("cropsnh_tooltip.seedGenerator.mv_warn"));
+        }
+        return description;
     }
 
     @Override

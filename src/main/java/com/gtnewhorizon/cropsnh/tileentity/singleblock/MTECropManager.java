@@ -11,8 +11,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -20,7 +18,6 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTankInfo;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.Nullable;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
@@ -35,7 +32,6 @@ import com.gtnewhorizon.cropsnh.farming.registries.HydrationRegistry;
 import com.gtnewhorizon.cropsnh.farming.registries.WeedEXRegistry;
 import com.gtnewhorizon.cropsnh.init.CropsNHBlockTextures;
 import com.gtnewhorizon.cropsnh.init.CropsNHFluids;
-import com.gtnewhorizon.cropsnh.reference.Reference;
 import com.gtnewhorizon.cropsnh.utility.CropsNHUtils;
 import com.gtnewhorizon.cropsnh.utility.NBTHelper;
 import com.gtnewhorizon.gtnhlib.util.map.ItemStackMap;
@@ -43,14 +39,18 @@ import com.gtnewhorizon.gtnhlib.util.map.ItemStackMap;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
 
+@IMetaTileEntity.SkipGenerateName
+@IMetaTileEntity.SkipGenerateDescription
 public class MTECropManager extends MTETieredMachineBlock {
 
     public static final int WEEDEX_SLOT_COUNT = 2;
@@ -114,10 +114,10 @@ public class MTECropManager extends MTETieredMachineBlock {
         super(
             id,
             String.format("basicmachine.cropManager.tier.%02d", tier),
-            StatCollector.translateToLocalFormatted(Reference.MOD_ID + "_tooltip.cropManager.name." + tier),
+            null,
             tier,
             TOTAL_SLOT_COUNT,
-            StatCollector.translateToLocal("cropsnh_tooltip.cropManager.description"));
+            new String[0]);
         this.waterCap = calcWaterCap();
         this.weedEXCap = calcWeedEXCap();
         this.liquidFertilizerCap = calcLiquidFertilizerCap();
@@ -158,6 +158,21 @@ public class MTECropManager extends MTETieredMachineBlock {
         this.wailaFluidTankInfos[0].fluid.amount = this.waterStored;
         this.wailaFluidTankInfos[1].fluid.amount = this.weedEXStored;
         this.wailaFluidTankInfos[2].fluid.amount = this.liquidFertilizerStored;
+    }
+
+    @Override
+    public String[] getDescription() {
+        return GTSplit.splitLocalizedFormatted(
+            "cropsnh_tooltip.cropManager.tooltip",
+            TooltipHelper.euText(this.powerUsage()),
+            TooltipHelper.euText(this.powerUsageSecondary()),
+            formatNumber(this.getVerticalRadius()),
+            formatNumber(this.getHorizontalDiameter()),
+            formatNumber(this.getVerticalDiameter()),
+            TooltipHelper.percentageFormat.format(this.getHarvestBonusChance()),
+            TooltipHelper.fluidText(this.getWaterCapacity()),
+            TooltipHelper.fluidText(this.getLiquidFertilizerCapacity()),
+            TooltipHelper.fluidText(this.getWeedEXCapacity()));
     }
 
     @Override
@@ -942,41 +957,6 @@ public class MTECropManager extends MTETieredMachineBlock {
     // endregion nbt
 
     // region ui
-
-    @Override
-    public String[] getDescription() {
-        return ArrayUtils.addAll(
-            this.mDescriptionArray,
-            CropsNHUtils.getMachineTypeText("cropManager"),
-            StatCollector.translateToLocal("cropsnh_tooltip.cropManager.tooltip.0"),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.1",
-                TooltipHelper.euText(this.powerUsage())),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.2",
-                TooltipHelper.euText(this.powerUsageSecondary())),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.3",
-                TooltipHelper.coloredText(formatNumber(this.getVerticalRadius()), EnumChatFormatting.WHITE)),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.4",
-                TooltipHelper.tierText(formatNumber(this.getHorizontalDiameter())),
-                TooltipHelper.tierText(formatNumber(this.getVerticalDiameter()))),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.5",
-                TooltipHelper.coloredText(
-                    TooltipHelper.percentageFormat.format(this.getHarvestBonusChance()),
-                    TooltipHelper.EFF_COLOR)),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.6",
-                TooltipHelper.fluidText(this.getWaterCapacity())),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.7",
-                TooltipHelper.fluidText(this.getLiquidFertilizerCapacity())),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.8",
-                TooltipHelper.fluidText(this.getWeedEXCapacity())));
-    }
 
     @Override
     protected boolean useMui2() {
