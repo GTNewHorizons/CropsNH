@@ -668,6 +668,7 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
             .translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.structure.endCasing");
         final String glass = StatCollector
             .translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.structure.glass");
+        final String agriculturalCasing = new ItemStack(CropsNHBlocks.blockCasings1, 1, 0).getDisplayName();
 
         tt.addEnergyHatchGlassTier()
             .beginVariableStructureBlock(5, 5, 4, 4, 2 + MIN_SLICES, 2 + MAX_SLICES, true)
@@ -680,7 +681,7 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
             .addOutputBus("1+", endCasing, 1)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Structure.Base"))
-            .addCasing("16-27", StatCollector.translateToLocal(Reference.MOD_ID + ".casings1.0.name"), false)
+            .addCasing("16-27", agriculturalCasing, false)
             .addCasing("4", glass, true)
             .addCasing(
                 "3",
@@ -703,7 +704,7 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
                 "3",
                 StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.structure.seedBed"),
                 true)
-            .addCasing("2", StatCollector.translateToLocal(Reference.MOD_ID + ".casings1.0.name"), false)
+            .addCasing("2", agriculturalCasing, false)
             .addCasing(
                 "0-1",
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Wood, 1)
