@@ -41,6 +41,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -112,6 +113,8 @@ import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 
+@IMetaTileEntity.SkipGenerateName
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustrialFarm>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
@@ -638,10 +641,7 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
 
     // region ctor
     public MTEIndustrialFarm(int id) {
-        super(
-            id,
-            "multimachine.industrialfarm",
-            StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.name"));
+        super(id, "multimachine.industrialfarm", null);
         this.invWrapper = new CombinedInvWrapper(this.ifStackHandler, this.inventoryHandler);
     }
 
@@ -662,18 +662,13 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.machineType"))
-            .addInfo(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.0"))
-            .addSeparator()
-            .addInfo(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.1"))
-            .addInfo(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.2"))
-            .addSeparator()
-            .addInfo(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.MBTT.multiAmpsWithUpgrade.0"))
-            .addInfo(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.MBTT.multiAmpsWithUpgrade.1"));
+            .addMarkdown(new ResourceLocation(Reference.MOD_ID, "industrialfarm"));
 
         final String endCasing = StatCollector
             .translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.structure.endCasing");
         final String glass = StatCollector
             .translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.structure.glass");
+        final String agriculturalCasing = new ItemStack(CropsNHBlocks.blockCasings1, 1, 0).getDisplayName();
 
         tt.addEnergyHatchGlassTier()
             .beginVariableStructureBlock(5, 5, 4, 4, 2 + MIN_SLICES, 2 + MAX_SLICES, true)
@@ -686,7 +681,7 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
             .addOutputBus("1+", endCasing, 1)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Structure.Base"))
-            .addCasing("16-27", StatCollector.translateToLocal(Reference.MOD_ID + ".casings1.0.name"), false)
+            .addCasing("16-27", agriculturalCasing, false)
             .addCasing("4", glass, true)
             .addCasing(
                 "3",
@@ -709,7 +704,7 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
                 "3",
                 StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.structure.seedBed"),
                 true)
-            .addCasing("2", StatCollector.translateToLocal(Reference.MOD_ID + ".casings1.0.name"), false)
+            .addCasing("2", agriculturalCasing, false)
             .addCasing(
                 "0-1",
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Wood, 1)

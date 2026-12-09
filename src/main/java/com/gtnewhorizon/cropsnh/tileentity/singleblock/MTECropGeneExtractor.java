@@ -18,7 +18,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_SCANNER_ACTIVE_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_SCANNER_GLOW;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
@@ -30,7 +29,6 @@ import com.gtnewhorizon.cropsnh.api.ISeedData;
 import com.gtnewhorizon.cropsnh.init.CropsNHUITextures;
 import com.gtnewhorizon.cropsnh.recipes.CropsNHGTRecipeMaps;
 import com.gtnewhorizon.cropsnh.reference.Names;
-import com.gtnewhorizon.cropsnh.reference.Reference;
 import com.gtnewhorizon.cropsnh.utility.CropsNHUtils;
 
 import gregtech.api.enums.GTValues;
@@ -46,10 +44,13 @@ import gregtech.api.recipe.BasicUIProperties;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTRecipeBuilder;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.singleblock.base.MTEBasicMachineBaseGui;
 import gregtech.common.items.behaviors.BehaviourDataOrb;
 
+@IMetaTileEntity.SkipGenerateName
+@IMetaTileEntity.SkipGenerateDescription
 public class MTECropGeneExtractor extends MTEBasicMachine {
 
     public static final int AMPERAGE = 1;
@@ -60,17 +61,10 @@ public class MTECropGeneExtractor extends MTEBasicMachine {
         super(
             id,
             String.format("basicmachine.cropgeneextractor.tier.%02d", tier),
-            StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.cropGeneExtractor.name." + tier),
+            null,
             tier,
             AMPERAGE,
-            new String[] {
-                // spotless:off
-                CropsNHUtils.getMachineTypeText("cropGeneExtractor"),
-                StatCollector.translateToLocal("cropsnh_tooltip.cropGeneExtractor.0"),
-                StatCollector.translateToLocal("cropsnh_tooltip.cropGeneExtractor.1"),
-                StatCollector.translateToLocal("cropsnh_tooltip.cropGeneExtractor.2")
-                // spotless:on
-            },
+            new String[0],
             1,
             1,
             TextureFactory.of(
@@ -125,6 +119,11 @@ public class MTECropGeneExtractor extends MTEBasicMachine {
 
     public MTECropGeneExtractor(String name, byte tier, String[] descriptionArray, ITexture[][][] textures) {
         super(name, tier, 1, descriptionArray, textures, 1, 1);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return GTSplit.splitLocalized("cropsnh_tooltip.cropGeneExtractor.tooltip");
     }
 
     @Override
