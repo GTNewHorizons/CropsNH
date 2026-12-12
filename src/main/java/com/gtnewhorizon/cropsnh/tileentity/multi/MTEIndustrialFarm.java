@@ -40,6 +40,8 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -733,43 +735,53 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
         info.add(
             new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.0",
-                new ChatComponentNumber(this.upgradeTier)));
+                new ChatComponentNumber(this.upgradeTier)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         // capacity
         info.add(
             new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.1",
-                new ChatComponentNumber(this.seedCapacity)));
+                new ChatComponentNumber(this.seedCapacity)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         // Harvest Modifier
         info.add(
             new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.2",
-                new ChatComponentNumber(this.getHarvestRoundMultiplier() * 100.0f)));
+                new ChatComponentNumber(this.getHarvestRoundMultiplier() * 100.0f)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         // Growth Modifier
         info.add(
             new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.3",
-                new ChatComponentNumber(this.getGrowthSpeedMultiplier() * 100.0f)));
+                new ChatComponentNumber(this.getGrowthSpeedMultiplier() * 100.0f)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
             new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.4",
-                new ChatComponentFluid(this.getWaterPotencyNeededPerCycle()),
-                new ChatComponentNumber(CYCLE_DURATION)));
+                new ChatComponentFluid(this.getWaterPotencyNeededPerCycle())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(CYCLE_DURATION)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         // Fertilizer Usage per Cycle
         String fertLangKey = Reference.MOD_ID + "_tooltip.industrialFarm.scanner.5";
         if (this.fertilizerUnitCount > 0) fertLangKey += ".enriched";
         info.add(
             new ChatComponentTranslation(
                 fertLangKey,
-                new ChatComponentFluid(this.getFertilizerPotencyNeededPerCycle()),
-                new ChatComponentNumber(CYCLE_DURATION)));
+                new ChatComponentFluid(this.getFertilizerPotencyNeededPerCycle())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(CYCLE_DURATION)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         // nutrient score
         ISeedData seedData = CropsNHUtils.getSeedData(this.getSeedStack(), false, true);
         if (seedData != null) {
             info.add(
                 new ChatComponentTranslation(
                     Reference.MOD_ID + "_tooltip.industrialFarm.scanner.6",
-                    new ChatComponentNumber(this.getNutrientScore(seedData)),
-                    new ChatComponentNumber(TileEntityCropSticks.MAX_NUTRIENT_SCORE)));
+                    new ChatComponentNumber(this.getNutrientScore(seedData))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                    new ChatComponentNumber(TileEntityCropSticks.MAX_NUTRIENT_SCORE)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
     }
 
