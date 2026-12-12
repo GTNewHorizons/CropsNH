@@ -731,6 +731,8 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
     @Override
     public void getInfoData(List<IChatComponent> info) {
         super.getInfoData(info);
+        // An unformed farm has no valid tier, and the usage lookups below throw for it.
+        if (!this.mMachine) return;
         // tier
         info.add(
             new ChatComponentTranslation(
