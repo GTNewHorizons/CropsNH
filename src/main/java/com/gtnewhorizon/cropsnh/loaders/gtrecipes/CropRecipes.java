@@ -139,7 +139,7 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
     }
 
     public static void postInit() {
-        TierAcid.distilWater.set(GTModHandler.getDistilledWater(250L));
+        TierAcid.distilWater.set(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 250));
         TierAcid.regWater.set(new FluidStack(FluidRegistry.WATER, 1000));
         // load tier acid enum
         TierAcid.t1.set(MaterialUtils.fluid(Materials.SulfuricAcid, 384));

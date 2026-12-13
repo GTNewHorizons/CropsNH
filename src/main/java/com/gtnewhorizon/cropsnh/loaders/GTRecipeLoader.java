@@ -34,6 +34,7 @@ import gregtech.api.enums.Circuits;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.metatileentity.implementations.MTEBasicMachineWithRecipe;
@@ -152,7 +153,8 @@ public abstract class GTRecipeLoader extends BaseGTRecipeLoader {
             .fluidInputs(
                 new SubstituteFluidStack(
                     GTUtility.getWater(Constants.WEEDEX_CAPACITY),
-                    GTModHandler.getDistilledWater(Constants.WEEDEX_CAPACITY)))
+                    MaterialLibAPI
+                        .getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, Constants.WEEDEX_CAPACITY)))
             .fluidOutputs(CropsNHUtils.getWeedEXFluid(Constants.WEEDEX_CAPACITY))
             .addTo(RecipeMaps.brewingRecipes);
     }
