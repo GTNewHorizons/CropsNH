@@ -28,6 +28,8 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
+import org.apache.commons.lang3.ArrayUtils;
+
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
@@ -43,8 +45,6 @@ import com.gtnewhorizon.cropsnh.init.CropsNHFluids;
 import com.gtnewhorizon.cropsnh.init.CropsNHUITextures;
 import com.gtnewhorizon.cropsnh.items.ItemGenericSeed;
 import com.gtnewhorizon.cropsnh.recipes.CropsNHGTRecipeMaps;
-import com.gtnewhorizon.cropsnh.reference.Reference;
-import com.gtnewhorizon.cropsnh.utility.CropsNHUtils;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.SoundResource;
@@ -56,11 +56,14 @@ import gregtech.api.metatileentity.implementations.MTEBasicMachine;
 import gregtech.api.recipe.BasicUIProperties;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.singleblock.base.MTEBasicMachineBaseGui;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 
+@IMetaTileEntity.SkipGenerateName
+@IMetaTileEntity.SkipGenerateDescription
 public class MTECropBreeder extends MTEBasicMachine {
 
     public static final int FERTILIZER_PER_TIER = 144;
@@ -87,41 +90,14 @@ public class MTECropBreeder extends MTEBasicMachine {
         ALLOWED_LIQUID_FERTILIZER.putIfAbsent(CropsNHFluids.enrichedFertilizer, 1.0f);
     }
 
-    private static String[] getToolTip(int tier) {
-        List<String> tt = new ArrayList<>();
-        tt.add(CropsNHUtils.getMachineTypeText("cropBreeder"));
-        tt.add(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.cropBreeder.0"));
-        tt.add(
-            StatCollector.translateToLocalFormatted(
-                Reference.MOD_ID + "_tooltip.cropBreeder.1",
-                TooltipHelper.fluidText(FERTILIZER_PER_TIER)));
-        tt.add(
-            StatCollector.translateToLocalFormatted(
-                Reference.MOD_ID + "_tooltip.cropBreeder.2",
-                TooltipHelper.fluidText(FERTILIZER_PER_STAT)));
-        tt.add(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.cropBreeder.3"));
-        tt.add(
-            StatCollector.translateToLocalFormatted(
-                Reference.MOD_ID + "_tooltip.cropBreeder.4",
-                formatNumber(getOutputChance(tier))));
-        tt.add(
-            StatCollector.translateToLocalFormatted(
-                Reference.MOD_ID + "_tooltip.cropBreeder.5",
-                TooltipHelper.fluidText(getCustomFluidCapacity(tier))));
-        if (tier <= VoltageIndex.MV) {
-            tt.add(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.cropBreeder.mv_warn"));
-        }
-        return tt.toArray(new String[0]);
-    }
-
     public MTECropBreeder(int id, int tier) {
         super(
             id,
             String.format("basicmachine.cropbreeder.tier.%02d", tier),
-            StatCollector.translateToLocal("cropsnh_tooltip.cropBreeder.name." + tier),
+            null,
             tier,
             AMPERAGE,
-            getToolTip(tier),
+            new String[0],
             getInputSlotCount(tier),
             OUTPUT_SLOT_COUNT,
             TextureFactory.of(
@@ -176,6 +152,20 @@ public class MTECropBreeder extends MTEBasicMachine {
 
     public MTECropBreeder(String name, byte tier, String[] descriptionArray, ITexture[][][] textures) {
         super(name, tier, AMPERAGE, descriptionArray, textures, getInputSlotCount(tier), OUTPUT_SLOT_COUNT);
+    }
+
+    @Override
+    public String[] getDescription() {
+        String[] description = GTSplit.splitLocalizedFormatted(
+            "cropsnh_tooltip.cropBreeder.tooltip",
+            TooltipHelper.fluidText(FERTILIZER_PER_TIER),
+            TooltipHelper.fluidText(FERTILIZER_PER_STAT),
+            formatNumber(getOutputChance(this.mTier)) + "%",
+            TooltipHelper.fluidText(getCustomFluidCapacity(this.mTier)));
+        if (this.mTier <= VoltageIndex.MV) {
+            return ArrayUtils.add(description, StatCollector.translateToLocal("cropsnh_tooltip.cropBreeder.mv_warn"));
+        }
+        return description;
     }
 
     @Override
