@@ -9,6 +9,7 @@ import com.ruling_0.materiallib.api.Material;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTRecipeBuilder;
@@ -43,11 +44,12 @@ public class CropOreDuplicationRecipe {
         this.output = MaterialLibAPI.getStack(ore, Shapes.crushedPurified, 4);
         FluidStack _additionalFluid = null;
         if (additionalFluid != null && amount > 0) {
-            _additionalFluid = MaterialUtils.molten(additionalFluid, amount);
+            _additionalFluid = MaterialLibAPI.findFluidStack(additionalFluid, FluidShapes.fluidMolten, (int) amount);
             if (_additionalFluid == null) {
-                _additionalFluid = MaterialUtils.fluid(additionalFluid, amount);
+                _additionalFluid = MaterialLibAPI.findFluidStack(additionalFluid, FluidShapes.fluidGt, (int) amount);
                 if (_additionalFluid == null) {
-                    _additionalFluid = MaterialUtils.gas(additionalFluid, amount);
+                    _additionalFluid = MaterialLibAPI
+                        .findFluidStack(additionalFluid, FluidShapes.fluidGt, (int) amount);
                     if (_additionalFluid == null) {
                         throw new IllegalArgumentException("Additional fluid material doesn't have a fluid.");
                     }
@@ -56,7 +58,8 @@ public class CropOreDuplicationRecipe {
         } else {
             List<Material> byProducts = MaterialUtils.oreByProducts(ore);
             if (!byProducts.isEmpty()) {
-                _additionalFluid = MaterialUtils.molten(byProducts.get(0), amount);
+                _additionalFluid = MaterialLibAPI
+                    .findFluidStack(byProducts.get(0), FluidShapes.fluidMolten, (int) amount);
             }
         }
         this.additionalFluid = _additionalFluid;

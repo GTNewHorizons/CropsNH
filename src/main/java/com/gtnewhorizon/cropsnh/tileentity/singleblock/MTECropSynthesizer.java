@@ -30,15 +30,16 @@ import com.gtnewhorizon.cropsnh.farming.registries.CropRegistry;
 import com.gtnewhorizon.cropsnh.init.CropsNHUITextures;
 import com.gtnewhorizon.cropsnh.recipes.CropsNHGTRecipeMaps;
 import com.gtnewhorizon.cropsnh.reference.Names;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.SoundResource;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEBasicMachine;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.BasicUIProperties;
@@ -149,7 +150,8 @@ public class MTECropSynthesizer extends MTEBasicMachine {
     @Override
     public int checkRecipe(boolean skipOC) {
         // check if the fluid is correct.
-        if (this.mFluid == null || MaterialUtils.fluidOf(Materials.UUMatter) != this.mFluid.getFluid()) {
+        if (this.mFluid == null
+            || MaterialLibAPI.getFluid(Materials.UUMatter, FluidShapes.fluidGt) != this.mFluid.getFluid()) {
             return DID_NOT_FIND_RECIPE;
         }
 
@@ -262,7 +264,7 @@ public class MTECropSynthesizer extends MTEBasicMachine {
 
     @Override
     public boolean isFluidInputAllowed(FluidStack fluid) {
-        return fluid != null && fluid.getFluid() == MaterialUtils.fluidOf(Materials.UUMatter);
+        return fluid != null && fluid.getFluid() == MaterialLibAPI.getFluid(Materials.UUMatter, FluidShapes.fluidGt);
     }
 
     @Override

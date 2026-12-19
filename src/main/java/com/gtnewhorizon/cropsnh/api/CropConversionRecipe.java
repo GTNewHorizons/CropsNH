@@ -6,8 +6,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
-import gregtech.api.material.MaterialUtils;
+import gregtech.api.enums.materials.FluidShapes;
 
 public class CropConversionRecipe {
 
@@ -32,12 +33,12 @@ public class CropConversionRecipe {
     }
 
     public CropConversionRecipe withFluidInput(Material mat, long amount) {
-        fluidOutputs.add(MaterialUtils.fluid(mat, amount));
+        fluidOutputs.add(MaterialLibAPI.findFluidStack(mat, FluidShapes.fluidGt, (int) amount));
         return this;
     }
 
     public CropConversionRecipe withFluidOutput(Material mat, long amount) {
-        fluidOutputs.add(MaterialUtils.fluid(mat, amount));
+        fluidOutputs.add(MaterialLibAPI.findFluidStack(mat, FluidShapes.fluidGt, (int) amount));
         return this;
     }
 }

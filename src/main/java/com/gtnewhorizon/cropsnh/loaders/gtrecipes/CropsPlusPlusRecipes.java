@@ -34,9 +34,9 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.ToolDictNames;
 import gregtech.api.enums.materials.CellShapes;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.objects.SubstituteFluidStack;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipeBuilder;
@@ -157,98 +157,126 @@ public abstract class CropsPlusPlusRecipes extends BaseGTRecipeLoader {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(FluidRegistry.getFluid("potion.rum"), 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 580), GTUtility.getWater(420))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 580),
+                GTUtility.getWater(420))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(FluidRegistry.getFluid("potion.piratebrew"), 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 800), GTUtility.getWater(200))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 800),
+                GTUtility.getWater(200))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(FluidRegistry.getFluid("potion.beer"), 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 45), GTUtility.getWater(955))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 45),
+                GTUtility.getWater(955))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(FluidRegistry.getFluid("potion.darkbeer"), 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 75), GTUtility.getWater(925))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 75),
+                GTUtility.getWater(925))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(FluidRegistry.getFluid("potion.cider"), 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 100), GTUtility.getWater(900))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 100),
+                GTUtility.getWater(900))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(FluidRegistry.getFluid("potion.wine"), 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 120), GTUtility.getWater(880))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 120),
+                GTUtility.getWater(880))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(FluidRegistry.getFluid("potion.vodka"), 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 400), GTUtility.getWater(600))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 400),
+                GTUtility.getWater(600))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(FluidRegistry.getFluid("potion.alcopops"), 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 160), GTUtility.getWater(840))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 160),
+                GTUtility.getWater(840))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(CropsNHFluids.Korn, 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 320), GTUtility.getWater(680))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 320),
+                GTUtility.getWater(680))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(CropsNHFluids.DKorn, 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 380), GTUtility.getWater(620))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 380),
+                GTUtility.getWater(620))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(CropsNHFluids.SWhine, 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 700), GTUtility.getWater(300))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 700),
+                GTUtility.getWater(300))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(CropsNHFluids.GHP, 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 750), GTUtility.getWater(250))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 750),
+                GTUtility.getWater(250))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(CropsNHFluids.jagi, 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 350), GTUtility.getWater(650))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 350),
+                GTUtility.getWater(650))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(CropsNHFluids.njagi, 1000))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 350), GTUtility.getWater(650))
+            .fluidOutputs(
+                MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 350),
+                GTUtility.getWater(650))
             .duration(4 * SECONDS)
             .eut(180)
             .addTo(distillationTowerRecipes);
@@ -256,7 +284,7 @@ public abstract class CropsPlusPlusRecipes extends BaseGTRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getIntegratedCircuit(1))
             .fluidInputs(new FluidStack(FluidRegistry.getFluid("potion.rum"), 100))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 50))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 50))
             .duration(16 * TICKS)
             .eut(24)
             .addTo(distilleryRecipes);
@@ -272,7 +300,7 @@ public abstract class CropsPlusPlusRecipes extends BaseGTRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getIntegratedCircuit(1))
             .fluidInputs(new FluidStack(FluidRegistry.getFluid("potion.vodka"), 100))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 35))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 35))
             .duration(16 * TICKS)
             .eut(24)
             .addTo(distilleryRecipes);
@@ -288,7 +316,7 @@ public abstract class CropsPlusPlusRecipes extends BaseGTRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getIntegratedCircuit(1))
             .fluidInputs(new FluidStack(CropsNHFluids.Korn, 100))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 25))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 25))
             .duration(16 * TICKS)
             .eut(24)
             .addTo(distilleryRecipes);
@@ -304,7 +332,7 @@ public abstract class CropsPlusPlusRecipes extends BaseGTRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getIntegratedCircuit(1))
             .fluidInputs(new FluidStack(CropsNHFluids.DKorn, 100))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 30))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 30))
             .duration(16 * TICKS)
             .eut(24)
             .addTo(distilleryRecipes);
@@ -351,7 +379,7 @@ public abstract class CropsPlusPlusRecipes extends BaseGTRecipeLoader {
 
         mvRecipe(2, 75).itemInputs(GTUtility.getIntegratedCircuit(5))
             .fluidInputs(new FluidStack(CropsNHFluids.FWheat, 250))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 1))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 1))
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
@@ -372,7 +400,7 @@ public abstract class CropsPlusPlusRecipes extends BaseGTRecipeLoader {
 
         mvRecipe(2, 20).itemInputs(GTUtility.getIntegratedCircuit(5))
             .fluidInputs(new FluidStack(CropsNHFluids.FReed, 200))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Ethanol, 1))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 1))
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
@@ -486,7 +514,7 @@ public abstract class CropsPlusPlusRecipes extends BaseGTRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 1))
             .itemOutputs(ItemList.Cell_Empty.get(1))
-            .fluidInputs(MaterialUtils.fluid(Materials.Ethanol, 1000))
+            .fluidInputs(MaterialLibAPI.findFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 1000))
             .fluidOutputs(new FluidStack(FluidRegistry.getFluid("potion.vodka"), 2500))
             .duration(10 * TICKS)
             .eut(8)
@@ -593,7 +621,7 @@ public abstract class CropsPlusPlusRecipes extends BaseGTRecipeLoader {
 
     private static void addDyeConversionRecipe(ItemStack input, Fluid dyeFluid) {
         mvRecipe(12, 0).itemInputs(input, MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 2))
-            .fluidInputs(MaterialUtils.fluid(Materials.SulfuricAcid, 432))
+            .fluidInputs(MaterialLibAPI.findFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 432))
             .fluidOutputs(new FluidStack(dyeFluid, 288))
             .addTo(UniversalChemical);
     }

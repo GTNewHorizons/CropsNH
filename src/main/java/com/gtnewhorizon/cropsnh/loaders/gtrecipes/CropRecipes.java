@@ -142,13 +142,15 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
         TierAcid.distilWater.set(GTModHandler.getDistilledWater(250L));
         TierAcid.regWater.set(new FluidStack(FluidRegistry.WATER, 1000));
         // load tier acid enum
-        TierAcid.t1.set(MaterialUtils.fluid(Materials.SulfuricAcid, 384));
-        TierAcid.t2.set(MaterialUtils.fluid(Materials.HydrochloricAcid, 384 * 2));
+        TierAcid.t1.set(MaterialLibAPI.findFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 384));
+        TierAcid.t2
+            .set(MaterialLibAPI.findFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, (int) (384 * 2)));
         TierAcid.t3.set(liquid(Materials.FormicAcid, 384 * 3));
-        TierAcid.t4.set(MaterialUtils.fluid(Materials.HydrofluoricAcid, 384 * 4));
-        TierAcid.t5.set(MaterialUtils.fluid(Materials.NitricAcid, 384 * 5));
+        TierAcid.t4
+            .set(MaterialLibAPI.findFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, (int) (384 * 4)));
+        TierAcid.t5.set(MaterialLibAPI.findFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, (int) (384 * 5)));
         // amount is same as tier 5 on purpose
-        TierAcid.t6.set(MaterialUtils.fluid(Materials.PhthalicAcid, 384 * 5));
+        TierAcid.t6.set(MaterialLibAPI.findFluidStack(Materials.PhthalicAcid, FluidShapes.fluidGt, (int) (384 * 5)));
         // load them recipes
         addOreConversionRecipes();
         addOreMultiplicationRecipes();
@@ -249,7 +251,7 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
         GTRecipeBuilder digesterBuilder = builder.copy()
             .fluidInputs(digesterAcid.copy())
             .itemInputs(extraLeaf.copy(), mainLeaf.copy())
-            .fluidOutputs(MaterialUtils.molten(sideMaterial, 1 * INGOTS))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(sideMaterial, FluidShapes.fluidMolten, (int) (1 * INGOTS)))
             .metadata(COIL_HEAT, 800);
 
         digesterBuilder.copy()
@@ -307,7 +309,7 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
     private static void addGaiaWartRecipes() {
         recipe(5, 14, 40).itemInputs(CropsNHItemList.gaiaWart.get(1))
             .circuit(1)
-            .fluidOutputs(MaterialUtils.gas(Materials.Methane, 36))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .addTo(centrifugeRecipes);
     }
 
@@ -412,7 +414,7 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
                     MaterialLibAPI.getStack(Materials.Tantalite, Shapes.crushed, 1))
                 .circuit(variation.leftInt())
                 // meant to mirror however much the usual tantalite persulfate recipe uses.
-                .fluidInputs(MaterialUtils.fluid(Materials.SodiumPersulfate, 100))
+                .fluidInputs(MaterialLibAPI.findFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidGt, 100))
                 .itemOutputs(
                     MaterialLibAPI.getStack(Materials.Tantalite, variation.right(), DEFAULT_ORE_DUPLICATION_ORE_AMOUNT),
                     MaterialLibAPI.getStack(Materials.Tantalum, Shapes.ingotHot, 1))
@@ -642,9 +644,9 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
             .fluidOutputs(
                 // same values as the comb for now might want to lower it
                 // if too strong
-                MaterialUtils.molten(Materials.Platinum, 1 * STACKS),
-                MaterialUtils.molten(Materials.Osmium, 1 * STACKS),
-                MaterialUtils.molten(Materials.Iridium, 1 * STACKS))
+                MaterialLibAPI.findFluidStack(Materials.Platinum, FluidShapes.fluidMolten, (int) (1 * STACKS)),
+                MaterialLibAPI.findFluidStack(Materials.Osmium, FluidShapes.fluidMolten, (int) (1 * STACKS)),
+                MaterialLibAPI.findFluidStack(Materials.Iridium, FluidShapes.fluidMolten, (int) (1 * STACKS)))
             .metadata(QFT_CATALYST, GregtechItemList.PlatinumGroupCatalyst.get(0))
             .metadata(QFT_FOCUS_TIER, 1)
             .addTo(quantumForceTransformerRecipes);
@@ -682,7 +684,7 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
     private static void addCanolaRecipes() {
         // canola oil extraction
         recipe(2, 1, 60).itemInputs(MaterialLeafLoader.canolaFLower.get(1))
-            .fluidOutputs(MaterialUtils.fluid(Materials.SeedOil, 125))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.SeedOil, FluidShapes.fluidGt, 125))
             .addTo(fluidExtractionRecipes);
     }
 
@@ -772,8 +774,8 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
         if (ModUtils.GalacticraftCore.isModLoaded()) {
             ivRecipe(90, 0).itemInputs(CropsNHItemList.spaceFlower.get(16), CropsNHItemList.magicEssence.get(4))
                 .fluidInputs(
-                    MaterialUtils.molten(Materials.Platinum, 1 * INGOTS),
-                    MaterialUtils.molten(Materials.MeteoricIron, 1 * INGOTS),
+                    MaterialLibAPI.findFluidStack(Materials.Platinum, FluidShapes.fluidMolten, (int) (1 * INGOTS)),
+                    MaterialLibAPI.findFluidStack(Materials.MeteoricIron, FluidShapes.fluidMolten, (int) (1 * INGOTS)),
                     TierAcid.t5.get(64_000))
                 .itemOutputs(MaterialLibAPI.getStack(Materials.Mytryl, Shapes.dust, 1))
                 .addTo(multiblockChemicalReactorRecipes);
@@ -781,14 +783,15 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
 
         // Magic essence from salis
         hvRecipe(7, 50).itemInputs(new ItemStack(thaumResourceItem, 64, 14))
-            .fluidInputs(MaterialUtils.molten(Materials.Void, 16 * INGOTS))
+            .fluidInputs(MaterialLibAPI.findFluidStack(Materials.Void, FluidShapes.fluidMolten, (int) (16 * INGOTS)))
             .itemOutputs(CropsNHItemList.magicEssence.get(1))
             .addTo(autoclaveRecipes);
 
         // inert prim perl crafting recipe
         if (ModUtils.NewHorizonsCoreMod.isModLoaded() && ModUtils.WitchingGadgets.isModLoaded()) {
             evRecipe(5 * 60, 0).itemInputs(CropsNHItemList.magicEssence.get(64))
-                .fluidInputs(MaterialUtils.molten(Materials.Ichorium, INGOTS * 3))
+                .fluidInputs(
+                    MaterialLibAPI.findFluidStack(Materials.Ichorium, FluidShapes.fluidMolten, (int) (INGOTS * 3)))
                 .itemOutputs(CropsNHUtils.getModItem(ModUtils.NewHorizonsCoreMod, "PrimordialPearlFragment", 3))
                 .addTo(autoclaveRecipes);
         }
@@ -836,14 +839,16 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
 
         // fluid extraction
         lvRecipe(2, 00).itemInputs(MaterialLeafLoader.oilBerry.get(1))
-            .fluidOutputs(MaterialUtils.fluid(Materials.Oil, 100))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.Oil, FluidShapes.fluidGt, 100))
             .addTo(fluidExtractionRecipes);
 
         // density modification recipes
-        FluidStack[] fluids = new FluidStack[] { MaterialUtils.fluid(Materials.OilLight, 100),
-            MaterialUtils.fluid(Materials.Oil, 100),
+        FluidStack[] fluids = new FluidStack[] {
+            MaterialLibAPI.findFluidStack(Materials.OilLight, FluidShapes.fluidGt, 100),
+            MaterialLibAPI.findFluidStack(Materials.Oil, FluidShapes.fluidGt, 100),
             // raw oil
-            MaterialUtils.fluid(Materials.OilMedium, 100), MaterialUtils.fluid(Materials.OilHeavy, 100) };
+            MaterialLibAPI.findFluidStack(Materials.OilMedium, FluidShapes.fluidGt, 100),
+            MaterialLibAPI.findFluidStack(Materials.OilHeavy, FluidShapes.fluidGt, 100) };
         for (int i = 0; i < fluids.length; i++) {
             FluidStack sourceFluid = fluids[i];
 
@@ -896,11 +901,11 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
             .itemInputs(MaterialLeafLoader.oilBerry.get(10))
             .circuit(1)
             .fluidOutputs(
-                MaterialUtils.fluid(Materials.SulfuricHeavyFuel, 70),
-                MaterialUtils.fluid(Materials.SulfuricLightFuel, 130),
-                MaterialUtils.fluid(Materials.SulfuricNaphtha, 200),
-                MaterialUtils.fluid(Materials.NaphthenicAcid, 15),
-                MaterialUtils.gas(Materials.SulfuricGas, 1600))
+                MaterialLibAPI.findFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 70),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 130),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.findFluidStack(Materials.NaphthenicAcid, FluidShapes.fluidGt, 15),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 1600))
             .addTo(distillationTowerRecipes);
 
         // oil
@@ -908,11 +913,11 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
             .itemInputs(MaterialLeafLoader.oilBerry.get(10))
             .circuit(2)
             .fluidOutputs(
-                MaterialUtils.fluid(Materials.SulfuricHeavyFuel, 300),
-                MaterialUtils.fluid(Materials.SulfuricLightFuel, 1_000),
-                MaterialUtils.fluid(Materials.SulfuricNaphtha, 400),
-                MaterialUtils.fluid(Materials.NaphthenicAcid, 50),
-                MaterialUtils.gas(Materials.SulfuricGas, 1_200))
+                MaterialLibAPI.findFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 300),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.findFluidStack(Materials.NaphthenicAcid, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 1_200))
             .addTo(distillationTowerRecipes);
 
         // raw oil
@@ -920,11 +925,11 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
             .itemInputs(MaterialLeafLoader.oilBerry.get(10))
             .circuit(3)
             .fluidOutputs(
-                MaterialUtils.fluid(Materials.SulfuricHeavyFuel, 100),
-                MaterialUtils.fluid(Materials.SulfuricLightFuel, 500),
-                MaterialUtils.fluid(Materials.SulfuricNaphtha, 1_500),
-                MaterialUtils.fluid(Materials.NaphthenicAcid, 25),
-                MaterialUtils.gas(Materials.SulfuricGas, 600))
+                MaterialLibAPI.findFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 1_500),
+                MaterialLibAPI.findFluidStack(Materials.NaphthenicAcid, FluidShapes.fluidGt, 25),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 600))
             .addTo(distillationTowerRecipes);
 
         // heavy oil
@@ -932,11 +937,11 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
             .itemInputs(MaterialLeafLoader.oilBerry.get(10))
             .circuit(4)
             .fluidOutputs(
-                MaterialUtils.fluid(Materials.SulfuricHeavyFuel, 1_000),
-                MaterialUtils.fluid(Materials.SulfuricLightFuel, 450),
-                MaterialUtils.fluid(Materials.SulfuricNaphtha, 150),
-                MaterialUtils.fluid(Materials.NaphthenicAcid, 50),
-                MaterialUtils.gas(Materials.SulfuricGas, 600))
+                MaterialLibAPI.findFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 450),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.findFluidStack(Materials.NaphthenicAcid, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.findFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 600))
             .addTo(distillationTowerRecipes);
     }
 
@@ -950,13 +955,13 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
 
     private static void addUUABerryRecipes() {
         recipe(4, 6, 40).itemInputs(MaterialLeafLoader.uuaBerry.get(1))
-            .fluidOutputs(MaterialUtils.fluid(Materials.UUAmplifier, 4))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.UUAmplifier, FluidShapes.fluidGt, 4))
             .addTo(fluidExtractionRecipes);
     }
 
     private static void addUUMBerryRecipes() {
         recipe(4, 6, 40).itemInputs(MaterialLeafLoader.uumBerry.get(1))
-            .fluidOutputs(MaterialUtils.fluid(Materials.UUMatter, 4))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 4))
             .addTo(fluidExtractionRecipes);
     }
 
@@ -991,7 +996,7 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
         }
         // glowing coral to sunnarium
         ivRecipe(60 * 5 + 16, 0).itemInputs(CropsNHUtils.getModItem(ModUtils.BiomesOPlenty, "coral1", 32, 15))
-            .fluidInputs(MaterialUtils.fluid(Materials.UUMatter, 1))
+            .fluidInputs(MaterialLibAPI.findFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Sunnarium, Shapes.dust, 2))
             .requiresCleanRoom()
             .addTo(RecipeMaps.autoclaveRecipes);
@@ -1026,7 +1031,7 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
         // space flower to uum
         recipe(4, 6, 40).itemInputs(MaterialLeafLoader.spaceFlower.get(1))
             // it's growth time should make it worse than using uum berries
-            .fluidOutputs(MaterialUtils.fluid(Materials.UUMatter, 4))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 4))
             .addTo(fluidExtractionRecipes);
 
         // iron to meteoric iron
@@ -1111,7 +1116,7 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
         ulvRecipe(0, 80).itemInputs(CropsNHItemList.goldfish.get(1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Mercury, Shapes.nugget, 1))
             .outputChances(1_00)
-            .fluidOutputs(MaterialUtils.fluid(Materials.FishOil, 100))
+            .fluidOutputs(MaterialLibAPI.findFluidStack(Materials.FishOil, FluidShapes.fluidGt, 100))
             .addTo(fluidExtractionRecipes);
 
         // maceration
@@ -1466,7 +1471,7 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
         if (oreType == Materials.Naquadria) return liquid(Materials.NaquadriaGoo, 2 * INGOTS);
         List<Material> byProducts = MaterialUtils.oreByProducts(oreType);
         if (byProducts.isEmpty()) return null;
-        return MaterialUtils.molten(byProducts.get(0), 1 * INGOTS);
+        return MaterialLibAPI.findFluidStack(byProducts.get(0), FluidShapes.fluidMolten, (int) (1 * INGOTS));
     }
 
     // endregion ore duplication helpers
