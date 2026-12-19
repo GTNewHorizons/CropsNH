@@ -1472,6 +1472,6 @@ public abstract class CropRecipes extends BaseGTRecipeLoader {
     // endregion ore duplication helpers
 
     private static FluidStack liquid(Material material, int amount) {
-        return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidLiquid, amount);
+        return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidGt, amount);
     }
 }
