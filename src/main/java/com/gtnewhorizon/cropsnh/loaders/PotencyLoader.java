@@ -14,8 +14,10 @@ import com.gtnewhorizon.cropsnh.init.CropsNHFluids;
 import com.gtnewhorizon.cropsnh.init.CropsNHItems;
 import com.gtnewhorizon.cropsnh.utility.CropsNHUtils;
 import com.gtnewhorizon.cropsnh.utility.ModUtils;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
-import gregtech.api.enums.Materials;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.util.GTModHandler;
 import kubatech.tileentity.gregtech.multiblock.MTEExtremeIndustrialGreenhouse;
 
@@ -42,7 +44,8 @@ public class PotencyLoader {
     private static void registerWeedEXLiquids() {
         // the strong poisonous brew is the stuff contained in weed-ex cans
         WeedEXRegistry.instance.register(CropsNHUtils.getWeedEXFluid(), new PotencyData(WEEDEX_POTENCY));
-        WeedEXRegistry.instance.register(Materials.WeedEX9000.mFluid, new PotencyData(10));
+        WeedEXRegistry.instance
+            .register(MaterialLibAPI.getFluid(Materials.WeedEX9000, FluidShapes.fluidGt), new PotencyData(10));
     }
 
     private static void registerLiquidFertilizers() {
