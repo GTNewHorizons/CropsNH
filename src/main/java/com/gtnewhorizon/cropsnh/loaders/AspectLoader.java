@@ -9,7 +9,6 @@ import com.gtnewhorizon.cropsnh.items.produce.ItemMaterialLeaf;
 import com.gtnewhorizon.cropsnh.utility.ModUtils;
 import com.ruling_0.materiallib.api.Material;
 
-import gregtech.api.enums.TCAspects;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.material.AspectRefStack;
 import gregtech.api.material.MaterialUtils;
@@ -251,7 +250,7 @@ public class AspectLoader {
     private static void addCropAspectsBasedOnMaterial(ItemStack stack, Material material, AspectList extraAspects) {
         AspectList aspects = new AspectList().add(extraAspects);
         for (AspectRefStack aspect : MaterialUtils.aspects(material)) {
-            aspects.add((Aspect) TCAspects.valueOf(aspect.name()).mAspect, aspect.amount());
+            aspects.add((Aspect) aspect.aspect().mAspect, aspect.amount());
         }
         ThaumcraftApi.registerObjectTag(stack, aspects);
     }
