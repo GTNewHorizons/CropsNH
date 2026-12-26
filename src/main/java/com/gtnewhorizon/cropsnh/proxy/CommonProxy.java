@@ -8,6 +8,8 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.gtnewhorizon.cropsnh.compatibility.UiE.UtilitiesInExcessCompatHandler;
 import com.gtnewhorizon.cropsnh.compatibility.extrautils.ExUWateringCanHandler;
 import com.gtnewhorizon.cropsnh.handler.ConfigurationHandler;
@@ -78,6 +80,17 @@ public abstract class CommonProxy implements IProxy {
                 event.output = event.left.copy();
                 event.output.setItemDamage(Math.max(0, damage));
                 event.cost++;
+                // a custom output skips the vanilla rename handling, so apply it here with the same costs
+                boolean hadName = event.left.hasDisplayName();
+                if (StringUtils.isBlank(event.name)) {
+                    if (hadName) {
+                        event.output.func_135074_t(); // clears the custom name
+                        event.cost += 7;
+                    }
+                } else if (!event.name.equals(event.left.getDisplayName())) {
+                    event.output.setStackDisplayName(event.name);
+                    event.cost += hadName ? 10 : 7;
+                }
             }
         }
     }
