@@ -2,7 +2,8 @@
 
 dependencies {
     // compile and runtime required dependencies
-    api("com.github.GTNewHorizons:GT5-Unofficial:5.09.55.81:dev")
+    api("com.github.GTNewHorizons:GT5-Unofficial:5.99.99-mu79:dev")
+    devOnlyNonPublishable("com.ruling_0:MaterialLib:0.1.1:dev")
     api("com.github.GTNewHorizons:GTNHLib:0.11.54:dev")
     shadowImplementation('com.github.makamys:MCLib:0.4') {
         exclude group: "codechicken"
