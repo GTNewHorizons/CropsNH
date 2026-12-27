@@ -720,7 +720,6 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
                 StatCollector.translateToLocal("cropsnh_tooltip.industrialFarm.structure.upgrades.info"),
                 2)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.length"))
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .addSubChannel(CropsNHStructureChannels.IFTier)
             .addSubChannel(CropsNHStructureChannels.IFUpgrades)
