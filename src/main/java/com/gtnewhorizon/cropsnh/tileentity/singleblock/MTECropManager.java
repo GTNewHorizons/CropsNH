@@ -11,8 +11,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -20,7 +18,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTankInfo;
 
-import org.apache.commons.lang3.ArrayUtils;
+import org.jetbrains.annotations.Nullable;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -28,12 +26,12 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.gtnewhorizon.cropsnh.api.CropsNHItemList;
 import com.gtnewhorizon.cropsnh.api.ICropStickTile;
+import com.gtnewhorizon.cropsnh.api.IPotencyData;
 import com.gtnewhorizon.cropsnh.farming.registries.FertilizerRegistry;
 import com.gtnewhorizon.cropsnh.farming.registries.HydrationRegistry;
 import com.gtnewhorizon.cropsnh.farming.registries.WeedEXRegistry;
 import com.gtnewhorizon.cropsnh.init.CropsNHBlockTextures;
 import com.gtnewhorizon.cropsnh.init.CropsNHFluids;
-import com.gtnewhorizon.cropsnh.reference.Reference;
 import com.gtnewhorizon.cropsnh.utility.CropsNHUtils;
 import com.gtnewhorizon.cropsnh.utility.NBTHelper;
 import com.gtnewhorizon.gtnhlib.util.map.ItemStackMap;
@@ -41,14 +39,18 @@ import com.gtnewhorizon.gtnhlib.util.map.ItemStackMap;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
 
+@IMetaTileEntity.SkipGenerateName
+@IMetaTileEntity.SkipGenerateDescription
 public class MTECropManager extends MTETieredMachineBlock {
 
     public static final int WEEDEX_SLOT_COUNT = 2;
@@ -112,10 +114,10 @@ public class MTECropManager extends MTETieredMachineBlock {
         super(
             id,
             String.format("basicmachine.cropManager.tier.%02d", tier),
-            StatCollector.translateToLocalFormatted(Reference.MOD_ID + "_tooltip.cropManager.name." + tier),
+            null,
             tier,
             TOTAL_SLOT_COUNT,
-            StatCollector.translateToLocal("cropsnh_tooltip.cropManager.description"));
+            new String[0]);
         this.waterCap = calcWaterCap();
         this.weedEXCap = calcWeedEXCap();
         this.liquidFertilizerCap = calcLiquidFertilizerCap();
@@ -156,6 +158,21 @@ public class MTECropManager extends MTETieredMachineBlock {
         this.wailaFluidTankInfos[0].fluid.amount = this.waterStored;
         this.wailaFluidTankInfos[1].fluid.amount = this.weedEXStored;
         this.wailaFluidTankInfos[2].fluid.amount = this.liquidFertilizerStored;
+    }
+
+    @Override
+    public String[] getDescription() {
+        return GTSplit.splitLocalizedFormatted(
+            "cropsnh_tooltip.cropManager.tooltip",
+            TooltipHelper.euText(this.powerUsage()),
+            TooltipHelper.euText(this.powerUsageSecondary()),
+            formatNumber(this.getVerticalRadius()),
+            formatNumber(this.getHorizontalDiameter()),
+            formatNumber(this.getVerticalDiameter()),
+            TooltipHelper.percentageFormat.format(this.getHarvestBonusChance()),
+            TooltipHelper.fluidText(this.getWaterCapacity()),
+            TooltipHelper.fluidText(this.getLiquidFertilizerCapacity()),
+            TooltipHelper.fluidText(this.getWeedEXCapacity()));
     }
 
     @Override
@@ -549,14 +566,13 @@ public class MTECropManager extends MTETieredMachineBlock {
 
     /** The maximum amount of fertilizer the crop manager is allowed to set in a crop. */
     public static final int FERTILIZER_CAP = 200;
-    /** The minimum threshold at which a crop manager is allowed to start adding item fertilizers to a crop. */
-    private static final int FERTILIZER_ITEM_THRESHOLD_MIN = FERTILIZER_CAP / 2;
     /** The minimum threshold at which a crop manager is allowed to start adding liquid fertilizers to a crop. */
     private static final int FERTILIZER_LIQUID_THRESHOLD = 180;
 
     private boolean applyFertilizer(ICropStickTile crop, boolean simulate) {
         int storedFert = crop.getFertilizerStorage();
         int amount = 0;
+        int applyCap = FERTILIZER_CAP;
         int threshold = FERTILIZER_LIQUID_THRESHOLD;
         // always try liquid fertilizer first
         if (this.getLiquidFertilizerAmount() > 0) {
@@ -579,28 +595,30 @@ public class MTECropManager extends MTETieredMachineBlock {
                     continue;
                 }
                 // check if it's a valid fertilizer
-                int fertPotency = FertilizerRegistry.instance.getPotency(stack);
-                if (fertPotency <= 0) continue;
+                IPotencyData potencyData = FertilizerRegistry.instance.getPotency(stack);
+                if (potencyData == null || stack.stackSize < potencyData.getUnitsConsumedPerApplication()) continue;
                 // don't apply unless at least half the fertilizer given by the item can be applied.
                 // or half the max of the manager's application limit, which ever is higher
-                threshold = Math.max(FERTILIZER_ITEM_THRESHOLD_MIN, FERTILIZER_CAP - (fertPotency / 2));
+                int cap = potencyData.getMaxStorage(FERTILIZER_CAP);
+                threshold = Math.max(cap / 2, cap - (potencyData.getPotency() / 2));
                 if (storedFert > threshold) continue;
                 // consume if we aren't simulating
                 if (!simulate) {
-                    stack.stackSize--;
+                    stack.stackSize -= potencyData.getUnitsConsumedPerApplication();
                     if (stack.stackSize <= 0) {
                         this.mInventory[i] = null;
                     }
                 }
                 // set amount to add and bail
-                amount = fertPotency;
+                amount = potencyData.getPotency();
+                applyCap = cap;
                 break;
             }
         }
         // fail if we didn't find anything
         if (amount <= 0) return false;
         // the add fertilizer call should always be a success if it reaches this point.
-        return crop.addFertilizer(amount, threshold, FERTILIZER_CAP, simulate);
+        return crop.addFertilizer(amount, threshold, applyCap, simulate);
     }
 
     // endregion fertilizer apply
@@ -611,7 +629,7 @@ public class MTECropManager extends MTETieredMachineBlock {
 
     // region water status
 
-    public int getWaterPotency(Fluid fluid) {
+    public @Nullable IPotencyData getWaterPotency(Fluid fluid) {
         return HydrationRegistry.instance.getPotency(fluid);
     }
 
@@ -632,7 +650,7 @@ public class MTECropManager extends MTETieredMachineBlock {
 
     // region weed ex status
 
-    public int getWeedEXPotency(Fluid fluid) {
+    public @Nullable IPotencyData getWeedEXPotency(Fluid fluid) {
         return WeedEXRegistry.instance.getPotency(fluid);
     }
 
@@ -654,7 +672,7 @@ public class MTECropManager extends MTETieredMachineBlock {
 
     // region liquid fertilizer status
 
-    public int getLiquidFertilizerPotency(Fluid fluid) {
+    public IPotencyData getLiquidFertilizerPotency(Fluid fluid) {
         return FertilizerRegistry.instance.getPotency(fluid);
     }
 
@@ -730,29 +748,30 @@ public class MTECropManager extends MTETieredMachineBlock {
 
         public final int cur;
         public final int cap;
-        public final int potency;
+        public final IPotencyData potencyData;
         public final IntConsumer setter;
 
-        public FluidCheckResult(int cur, int cap, int potency, IntConsumer setter) {
+        public FluidCheckResult(int cur, int cap, IPotencyData potencyData, IntConsumer setter) {
             this.cur = cur;
             this.cap = cap;
-            this.potency = potency;
+            this.potencyData = potencyData;
             this.setter = setter;
         }
     }
 
     private FluidCheckResult canFill(Fluid fluid) {
-        int potency, cur, cap;
+        IPotencyData potencyData;
+        int cur, cap;
         IntConsumer setter;
-        if ((potency = this.getWaterPotency(fluid)) > 0) {
+        if ((potencyData = this.getWaterPotency(fluid)) != null) {
             cur = this.getWaterAmount();
             cap = this.getWaterCapacity();
             setter = this::setWaterAmount;
-        } else if ((potency = this.getWeedEXPotency(fluid)) > 0) {
+        } else if ((potencyData = this.getWeedEXPotency(fluid)) != null) {
             cur = this.getWeedEXAmount();
             cap = this.getWeedEXCapacity();
             setter = this::setWeedEXAmount;
-        } else if ((potency = this.getLiquidFertilizerPotency(fluid)) > 0) {
+        } else if ((potencyData = this.getLiquidFertilizerPotency(fluid)) != null) {
             cur = this.getLiquidFertilizerAmount();
             cap = this.getLiquidFertilizerCapacity();
             setter = this::setLiquidFertilizerAmount;
@@ -760,10 +779,10 @@ public class MTECropManager extends MTETieredMachineBlock {
             return null;
         }
         // abort if overflow would occur
-        if (cur > cap - potency) {
+        if (cur > cap - potencyData.getPotency()) {
             return null;
         }
-        return new FluidCheckResult(cur, cap, potency, setter);
+        return new FluidCheckResult(cur, cap, potencyData, setter);
     }
 
     @Override
@@ -785,9 +804,12 @@ public class MTECropManager extends MTETieredMachineBlock {
         if (result == null) return 0;
 
         // calc how much we need to transfer
-        int toConsume = Math.min(resource.amount, (result.cap - result.cur) / result.potency);
+        int maxConsumptionsToFill = (result.cap - result.cur) / result.potencyData.getPotency();
+        int maxAvailableConsumptions = resource.amount / result.potencyData.getUnitsConsumedPerApplication();
+        int applicationCount = Math.min(maxAvailableConsumptions, maxConsumptionsToFill);
+        int toConsume = applicationCount * result.potencyData.getUnitsConsumedPerApplication();
         if (doFill) {
-            result.setter.accept(result.cur + toConsume * result.potency);
+            result.setter.accept(result.cur + applicationCount * result.potencyData.getPotency());
             this.markDirty();
         }
         return toConsume;
@@ -935,41 +957,6 @@ public class MTECropManager extends MTETieredMachineBlock {
     // endregion nbt
 
     // region ui
-
-    @Override
-    public String[] getDescription() {
-        return ArrayUtils.addAll(
-            this.mDescriptionArray,
-            CropsNHUtils.getMachineTypeText("cropManager"),
-            StatCollector.translateToLocal("cropsnh_tooltip.cropManager.tooltip.0"),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.1",
-                TooltipHelper.euText(this.powerUsage())),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.2",
-                TooltipHelper.euText(this.powerUsageSecondary())),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.3",
-                TooltipHelper.coloredText(formatNumber(this.getVerticalRadius()), EnumChatFormatting.WHITE)),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.4",
-                TooltipHelper.tierText(formatNumber(this.getHorizontalDiameter())),
-                TooltipHelper.tierText(formatNumber(this.getVerticalDiameter()))),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.5",
-                TooltipHelper.coloredText(
-                    TooltipHelper.percentageFormat.format(this.getHarvestBonusChance()),
-                    TooltipHelper.EFF_COLOR)),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.6",
-                TooltipHelper.fluidText(this.getWaterCapacity())),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.7",
-                TooltipHelper.fluidText(this.getLiquidFertilizerCapacity())),
-            StatCollector.translateToLocalFormatted(
-                "cropsnh_tooltip.cropManager.tooltip.8",
-                TooltipHelper.fluidText(this.getWeedEXCapacity())));
-    }
 
     @Override
     protected boolean useMui2() {

@@ -18,7 +18,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_SCANNER_ACTIVE_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_SCANNER_GLOW;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
@@ -31,8 +30,6 @@ import com.gtnewhorizon.cropsnh.farming.registries.CropRegistry;
 import com.gtnewhorizon.cropsnh.init.CropsNHUITextures;
 import com.gtnewhorizon.cropsnh.recipes.CropsNHGTRecipeMaps;
 import com.gtnewhorizon.cropsnh.reference.Names;
-import com.gtnewhorizon.cropsnh.reference.Reference;
-import com.gtnewhorizon.cropsnh.utility.CropsNHUtils;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
@@ -47,11 +44,14 @@ import gregtech.api.recipe.BasicUIProperties;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTRecipeBuilder;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.singleblock.base.MTEBasicMachineBaseGui;
 import gregtech.common.items.behaviors.BehaviourDataOrb;
 
+@IMetaTileEntity.SkipGenerateName
+@IMetaTileEntity.SkipGenerateDescription
 public class MTECropSynthesizer extends MTEBasicMachine {
 
     public static final int UUM_PER_STAT = 100;
@@ -66,24 +66,10 @@ public class MTECropSynthesizer extends MTEBasicMachine {
         super(
             id,
             String.format("basicmachine.cropsynthesizer.tier.%02d", tier),
-            StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.cropSynthesizer.name." + tier),
+            null,
             tier,
             AMPERAGE,
-            new String[] {
-                // spotless:off
-                CropsNHUtils.getMachineTypeText("cropSynthesizer"),
-                StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.cropSynthesizer.0"),
-                StatCollector.translateToLocalFormatted(Reference.MOD_ID + "_tooltip.cropSynthesizer.1",
-                    TooltipHelper.fluidText(UUM_PER_TIER)
-                ),
-                StatCollector.translateToLocalFormatted(Reference.MOD_ID + "_tooltip.cropSynthesizer.2",
-                    TooltipHelper.fluidText(UUM_PER_STAT)
-                ),
-                StatCollector.translateToLocalFormatted(Reference.MOD_ID + "_tooltip.cropSynthesizer.3",
-                    TooltipHelper.ampText(AMPERAGE)
-                )
-                // spotless:on
-            },
+            new String[0],
             INPUT_SLOT_COUNT,
             OUTPUT_SLOT_COUNT,
             TextureFactory.of(
@@ -138,6 +124,15 @@ public class MTECropSynthesizer extends MTEBasicMachine {
 
     public MTECropSynthesizer(String name, byte tier, String[] descriptionArray, ITexture[][][] textures) {
         super(name, tier, AMPERAGE, descriptionArray, textures, INPUT_SLOT_COUNT, OUTPUT_SLOT_COUNT);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return GTSplit.splitLocalizedFormatted(
+            "cropsnh_tooltip.cropSynthesizer.tooltip",
+            TooltipHelper.fluidText(UUM_PER_TIER),
+            TooltipHelper.fluidText(UUM_PER_STAT),
+            TooltipHelper.ampText(AMPERAGE));
     }
 
     @Override

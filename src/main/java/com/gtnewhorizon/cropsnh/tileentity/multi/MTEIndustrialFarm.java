@@ -1,7 +1,5 @@
 package com.gtnewhorizon.cropsnh.tileentity.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
@@ -41,6 +39,11 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -57,6 +60,7 @@ import com.cleanroommc.modularui.utils.item.IItemHandlerModifiable;
 import com.gtnewhorizon.cropsnh.api.CropsNHStructureChannels;
 import com.gtnewhorizon.cropsnh.api.IGrowthRequirement;
 import com.gtnewhorizon.cropsnh.api.IMachineGrowthRequirement;
+import com.gtnewhorizon.cropsnh.api.IPotencyData;
 import com.gtnewhorizon.cropsnh.api.ISeedData;
 import com.gtnewhorizon.cropsnh.blocks.BlockAdvancedHarvestingUnit;
 import com.gtnewhorizon.cropsnh.blocks.BlockEnvironmentalEnhancementUnit;
@@ -69,7 +73,6 @@ import com.gtnewhorizon.cropsnh.farming.registries.FertilizerRegistry;
 import com.gtnewhorizon.cropsnh.farming.registries.HydrationRegistry;
 import com.gtnewhorizon.cropsnh.farming.requirements.SubSoilRequirement;
 import com.gtnewhorizon.cropsnh.init.CropsNHBlocks;
-import com.gtnewhorizon.cropsnh.init.CropsNHFluids;
 import com.gtnewhorizon.cropsnh.items.ItemEnvironmentalModule;
 import com.gtnewhorizon.cropsnh.reference.Constants;
 import com.gtnewhorizon.cropsnh.reference.Reference;
@@ -77,6 +80,8 @@ import com.gtnewhorizon.cropsnh.tileentity.TileEntityCropSticks;
 import com.gtnewhorizon.cropsnh.utility.CropsNHUtils;
 import com.gtnewhorizon.cropsnh.utility.IFDropTable;
 import com.gtnewhorizon.cropsnh.utility.WorldUtils;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -112,6 +117,8 @@ import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 
+@IMetaTileEntity.SkipGenerateName
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustrialFarm>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
@@ -638,10 +645,7 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
 
     // region ctor
     public MTEIndustrialFarm(int id) {
-        super(
-            id,
-            "multimachine.industrialfarm",
-            StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.name"));
+        super(id, "multimachine.industrialfarm", null);
         this.invWrapper = new CombinedInvWrapper(this.ifStackHandler, this.inventoryHandler);
     }
 
@@ -662,21 +666,16 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.machineType"))
-            .addInfo(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.0"))
-            .addSeparator()
-            .addInfo(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.1"))
-            .addInfo(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.2"))
-            .addSeparator()
-            .addGlassEnergyLimitInfo()
-            .addInfo(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.MBTT.multiAmpsWithUpgrade.0"))
-            .addInfo(StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.MBTT.multiAmpsWithUpgrade.1"));
+            .addMarkdown(new ResourceLocation(Reference.MOD_ID, "industrialfarm"));
 
         final String endCasing = StatCollector
             .translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.structure.endCasing");
         final String glass = StatCollector
             .translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.structure.glass");
+        final String agriculturalCasing = new ItemStack(CropsNHBlocks.blockCasings1, 1, 0).getDisplayName();
 
-        tt.beginVariableStructureBlock(5, 5, 4, 4, 2 + MIN_SLICES, 2 + MAX_SLICES, true)
+        tt.addEnergyHatchGlassTier()
+            .beginVariableStructureBlock(5, 5, 4, 4, 2 + MIN_SLICES, 2 + MAX_SLICES, true)
             .addController(
                 StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.structure.controller"))
             .addEnergyHatch("1+", endCasing, 1)
@@ -686,7 +685,7 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
             .addOutputBus("1+", endCasing, 1)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Structure.Base"))
-            .addCasing("16-27", StatCollector.translateToLocal(Reference.MOD_ID + ".casings1.0.name"), false)
+            .addCasing("16-27", agriculturalCasing, false)
             .addCasing("4", glass, true)
             .addCasing(
                 "3",
@@ -709,7 +708,7 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
                 "3",
                 StatCollector.translateToLocal(Reference.MOD_ID + "_tooltip.industrialFarm.structure.seedBed"),
                 true)
-            .addCasing("2", StatCollector.translateToLocal(Reference.MOD_ID + ".casings1.0.name"), false)
+            .addCasing("2", agriculturalCasing, false)
             .addCasing(
                 "0-1",
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Wood, 1)
@@ -721,7 +720,6 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
                 StatCollector.translateToLocal("cropsnh_tooltip.industrialFarm.structure.upgrades.info"),
                 2)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.length"))
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .addSubChannel(CropsNHStructureChannels.IFTier)
             .addSubChannel(CropsNHStructureChannels.IFUpgrades)
@@ -730,51 +728,60 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> ret = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         // tier
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+        info.add(
+            new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.0",
-                formatNumber(this.upgradeTier)));
+                new ChatComponentNumber(this.upgradeTier)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         // capacity
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+        info.add(
+            new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.1",
-                formatNumber(this.seedCapacity)));
+                new ChatComponentNumber(this.seedCapacity)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         // Harvest Modifier
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+        info.add(
+            new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.2",
-                formatNumber(this.getHarvestRoundMultiplier() * 100.0f)));
+                new ChatComponentNumber(this.getHarvestRoundMultiplier() * 100.0f)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         // Growth Modifier
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+        info.add(
+            new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.3",
-                formatNumber(this.getGrowthSpeedMultiplier() * 100.0f)));
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+                new ChatComponentNumber(this.getGrowthSpeedMultiplier() * 100.0f)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 Reference.MOD_ID + "_tooltip.industrialFarm.scanner.4",
-                formatNumber(this.getWaterPotencyNeededPerCycle()) + getFluidUnit(),
-                formatNumber(CYCLE_DURATION)));
+                new ChatComponentFluid(this.getWaterPotencyNeededPerCycle())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(CYCLE_DURATION)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         // Fertilizer Usage per Cycle
         String fertLangKey = Reference.MOD_ID + "_tooltip.industrialFarm.scanner.5";
         if (this.fertilizerUnitCount > 0) fertLangKey += ".enriched";
-        ret.add(
-            StatCollector.translateToLocalFormatted(
+        info.add(
+            new ChatComponentTranslation(
                 fertLangKey,
-                formatNumber(this.getFertilizerPotencyNeededPerCycle()) + getFluidUnit(),
-                formatNumber(CYCLE_DURATION)));
+                new ChatComponentFluid(this.getFertilizerPotencyNeededPerCycle())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(CYCLE_DURATION)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         // nutrient score
         ISeedData seedData = CropsNHUtils.getSeedData(this.getSeedStack(), false, true);
         if (seedData != null) {
-            ret.add(
-                StatCollector.translateToLocalFormatted(
+            info.add(
+                new ChatComponentTranslation(
                     Reference.MOD_ID + "_tooltip.industrialFarm.scanner.6",
-                    formatNumber(this.getNutrientScore(seedData)),
-                    formatNumber(TileEntityCropSticks.MAX_NUTRIENT_SCORE)));
+                    new ChatComponentNumber(this.getNutrientScore(seedData))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                    new ChatComponentNumber(TileEntityCropSticks.MAX_NUTRIENT_SCORE)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
-        return ret.toArray(new String[0]);
     }
 
     // endregion tooltips
@@ -1218,11 +1225,13 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
             (long) Math.ceil(BlockSeedBed.getFertilizerConsumption(this.upgradeTier) * this.getOCPotencyMultiplier()));
     }
 
-    private int getAmountToConsumeBasedOnPotency(int missingPotency, int inputPotency, int inputAmount) {
-        if (missingPotency <= 0 || inputPotency <= 0 || inputAmount <= 0) return 0;
+    private int getApplicationCountBasedOnPotency(int missingPotency, IPotencyData potencyData, int inputAmount) {
+        if (missingPotency <= 0 || potencyData.getPotency() <= 0
+            || inputAmount < potencyData.getUnitsConsumedPerApplication()) return 0;
         // Prefer over-consuming in case something with a stupid high potency gets introduced.
-        int maxConsume = missingPotency / inputPotency + ((missingPotency % inputPotency) > 0 ? 1 : 0);
-        return Math.min(maxConsume, inputAmount);
+        int maxApplications = missingPotency / potencyData.getPotency()
+            + ((missingPotency % potencyData.getPotency()) > 0 ? 1 : 0);
+        return Math.min(maxApplications, inputAmount / potencyData.getUnitsConsumedPerApplication());
     }
 
     private CheckRecipeResult checkProcessingFarmMode() {
@@ -1274,15 +1283,16 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
             if (CropsNHUtils.isStackInvalid(fluidStack)) continue;
             Fluid fluid = fluidStack.getFluid();
             int remaining = fluidStack.amount;
-            int potency;
+            IPotencyData potencyData;
             // consume water if needed
             if (waterPotencyMissing > 0 && remaining > 0
-                && (potency = HydrationRegistry.instance.getPotency(fluid)) > 0) {
-                int amountToConsume = getAmountToConsumeBasedOnPotency(waterPotencyMissing, potency, remaining);
-                if (amountToConsume > 0) {
-                    remaining -= amountToConsume;
-                    waterPotencyMissing -= amountToConsume * potency;
-                    waterFluidsToConsume.add(Pair.of(fluidStack, amountToConsume));
+                && (potencyData = HydrationRegistry.instance.getPotency(fluid)) != null) {
+                int applicationCount = getApplicationCountBasedOnPotency(waterPotencyMissing, potencyData, remaining);
+                if (applicationCount > 0) {
+                    int toConsume = applicationCount * potencyData.getUnitsConsumedPerApplication();
+                    remaining -= toConsume;
+                    waterPotencyMissing -= applicationCount * potencyData.getPotency();
+                    waterFluidsToConsume.add(Pair.of(fluidStack, toConsume));
                 }
             }
             // consume fertilizer if needed
@@ -1290,21 +1300,22 @@ public class MTEIndustrialFarm extends MTEExtendedPowerMultiBlockBase<MTEIndustr
                 if (this.fertilizerUnitCount > 0) {
                     // when a fertilizer unit is installed, it can only consume enriched fert,
                     // and there is no potency bonus applied.
-                    potency = fluidStack.getFluid() == CropsNHFluids.enrichedFertilizer ? 1 : 0;
+                    potencyData = FertilizerRegistry.fertilizerUnitInstance.getPotency(fluidStack.getFluid());
                 } else {
                     // else you can use any liquid fertilizer you want.
-                    potency = FertilizerRegistry.instance.getPotency(fluid);
+                    potencyData = FertilizerRegistry.instance.getPotency(fluid);
                 }
-                if (potency > 0) {
-                    int amountToConsume = getAmountToConsumeBasedOnPotency(
+                if (potencyData != null) {
+                    int applicationCount = getApplicationCountBasedOnPotency(
                         fertilizerPotencyMissing,
-                        potency,
+                        potencyData,
                         remaining);
-                    if (amountToConsume > 0) {
+                    if (applicationCount > 0) {
+                        int toConsume = applicationCount * potencyData.getUnitsConsumedPerApplication();
                         // uncomment if we ever add other types of liquid inputs
                         // remaining -= amountToConsume;
-                        fertilizerPotencyMissing -= amountToConsume * potency;
-                        fertilizerFluidsToConsume.add(Pair.of(fluidStack, amountToConsume));
+                        fertilizerPotencyMissing -= applicationCount * potencyData.getPotency();
+                        fertilizerFluidsToConsume.add(Pair.of(fluidStack, toConsume));
                     }
                 }
             }
