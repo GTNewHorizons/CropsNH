@@ -29,6 +29,7 @@ public class ItemWeedEX extends Item implements ICropRightClickHandler {
         this.maxStackSize = 1;
         this.hasSubtypes = false;
         this.setMaxDamage(MAX_USES);
+        this.setNoRepair();
         RegisterHelper.registerItem(this, "weedEX");
     }
 
