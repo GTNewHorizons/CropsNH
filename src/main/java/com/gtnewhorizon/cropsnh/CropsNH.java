@@ -2,6 +2,7 @@ package com.gtnewhorizon.cropsnh;
 
 import com.gtnewhorizon.cropsnh.compatibility.StructureLib.StructureLibCompatHandler;
 import com.gtnewhorizon.cropsnh.compatibility.TiC.TiCCompatHandler;
+import com.gtnewhorizon.cropsnh.compatibility.UiE.UtilitiesInExcessCompatHandler;
 import com.gtnewhorizon.cropsnh.compatibility.betterbuilderswands.BetterBuildersWandsCompatHandler;
 import com.gtnewhorizon.cropsnh.compatibility.extrautils.ExUWateringCanHandler;
 import com.gtnewhorizon.cropsnh.compatibility.findit.FindItCompatHandler;
@@ -133,6 +134,7 @@ public class CropsNH {
         MigrationHandler.postInit();
         ForestryCompatHandler.postInit();
         ExUWateringCanHandler.postInit();
+        UtilitiesInExcessCompatHandler.postInit();
         FindItCompatHandler.postInit();
         BetterBuildersWandsCompatHandler.postInit();
 
